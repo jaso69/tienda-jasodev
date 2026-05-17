@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro'
 
 export const prerender = false
 
-const PRODUCTS_WEBHOOK = 'https://jmfortiz.jasodev.es/webhook-test/c1e4eea3-b827-4b3b-b6ff-32796a959c92'
+const PRODUCTS_WEBHOOK = 'https://jmfortiz.jasodev.es/webhook/c1e4eea3-b827-4b3b-b6ff-32796a959c92'
 
 export const POST: APIRoute = async ({ request }) => {
 	const authHeader = request.headers.get('Authorization')

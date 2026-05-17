@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro'
 
 export const prerender = false
 
-const PRODUCTS_DELETE_WEBHOOK = 'https://jmfortiz.jasodev.es/webhook-test/460ad0a7-22ac-4c7c-973f-109948bef30f'
+const PRODUCTS_DELETE_WEBHOOK = 'https://jmfortiz.jasodev.es/webhook/460ad0a7-22ac-4c7c-973f-109948bef30f'
 
 export const POST: APIRoute = async ({ request }) => {
 	let body: Record<string, unknown>

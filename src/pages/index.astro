@@ -83,14 +83,36 @@ import Layout from '../layouts/Layout.astro'
 			return div.innerHTML
 		}
 
-		function loadProducts() {
+		async function loadProducts() {
 			const grid = document.getElementById('products-grid')!
 			const empty = document.getElementById('products-empty')
 
 			let products: Product[] = []
+
 			try {
-				products = JSON.parse(localStorage.getItem('jasodev_products') || '[]')
+				const res = await fetch('/api/products/list')
+				if (res.ok) {
+					const data = await res.json()
+					if (Array.isArray(data)) {
+						products = data.map((item: any) => ({
+							id: item.id || '',
+							name: item.nombre_producto || item.name || '',
+							description: item.producto_descripcion || item.description || '',
+							category: item.categoria_id || item.category || '',
+							sku: item.producto_sku || item.sku || '',
+							price: Number(item.producto_precio) || Number(item.price) || 0,
+							stock: Number(item.producto_stock) || Number(item.stock) || 0,
+							image: item.producto_imagen || item.image || '',
+						}))
+					}
+				}
 			} catch {}
+
+			if (products.length === 0) {
+				try {
+					products = JSON.parse(localStorage.getItem('jasodev_products') || '[]')
+				} catch {}
+			}
 
 			if (products.length === 0) {
 				if (empty) empty.classList.remove('hidden')

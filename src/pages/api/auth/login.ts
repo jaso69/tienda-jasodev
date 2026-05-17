@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro'
 
 export const prerender = false
 
-const AUTH_WEBHOOK = 'https://jmfortiz.jasodev.es/webhook-test/eed310bd-4bf2-4aba-b911-c9014db4fa99'
+const AUTH_WEBHOOK = 'https://jmfortiz.jasodev.es/webhook/eed310bd-4bf2-4aba-b911-c9014db4fa99'
 
 export const POST: APIRoute = async ({ request }) => {
 	let body: { email?: string; password?: string }

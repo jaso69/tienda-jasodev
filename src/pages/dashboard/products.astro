@@ -473,7 +473,6 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 	document.getElementById('open-form')!.addEventListener('click', () => openForm())
 	document.getElementById('close-form')!.addEventListener('click', closeForm)
 	document.getElementById('cancel-form')!.addEventListener('click', closeForm)
-	overlay.addEventListener('click', closeForm)
 
 	imageInput.addEventListener('input', () => {
 		const url = imageInput.value.trim()
