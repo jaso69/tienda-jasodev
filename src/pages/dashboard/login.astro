@@ -1,0 +1,183 @@
+---
+import Layout from '../../layouts/Layout.astro'
+---
+
+<Layout title="Iniciar sesión - Dashboard JasoDev" dark>
+	<div class="flex min-h-screen">
+		<div class="hidden w-1/2 bg-gray-900 lg:flex lg:flex-col lg:justify-between lg:px-16 lg:py-12">
+			<div>
+				<a href="/" class="text-2xl font-bold text-white">JasoDev</a>
+			</div>
+			<div>
+				<h2 class="text-3xl font-bold leading-tight text-white">
+					Panel de<br />administración
+				</h2>
+				<p class="mt-4 max-w-sm text-base leading-relaxed text-gray-400">
+					Gestiona productos, pedidos, métodos de pago y todo lo necesario para tu tienda de componentes Arduino.
+				</p>
+			</div>
+			<div class="flex items-center gap-4 text-sm text-gray-500">
+				<div class="flex items-center gap-2">
+					<div class="h-2 w-2 rounded-full bg-green-500"></div>
+					<span>Seguro</span>
+				</div>
+				<div class="flex items-center gap-2">
+					<div class="h-2 w-2 rounded-full bg-blue-500"></div>
+					<span>Rápido</span>
+				</div>
+				<div class="flex items-center gap-2">
+					<div class="h-2 w-2 rounded-full bg-purple-500"></div>
+					<span>Confiable</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="flex w-full items-center justify-center bg-gray-950 px-6 lg:w-1/2">
+			<div class="w-full max-w-sm">
+				<div class="mb-10 lg:hidden text-center">
+					<a href="/" class="text-2xl font-bold text-white">JasoDev</a>
+				</div>
+
+				<div class="mb-8">
+					<h1 class="text-2xl font-bold text-white">Iniciar sesión</h1>
+					<p class="mt-2 text-sm text-gray-400">
+						Accede al panel de administración de tu tienda.
+					</p>
+				</div>
+
+				<form id="login-form" class="space-y-5">
+					<div>
+						<label for="email" class="block text-sm font-medium text-gray-300">
+							Correo electrónico
+						</label>
+						<input
+							type="email"
+							id="email"
+							name="email"
+							required
+							autocomplete="email"
+							placeholder="admin@jasodev.com"
+							class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-900 px-4 py-3 text-sm text-white shadow-sm transition-all placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+						/>
+					</div>
+
+					<div>
+						<label for="password" class="block text-sm font-medium text-gray-300">
+							Contraseña
+						</label>
+						<input
+							type="password"
+							id="password"
+							name="password"
+							required
+							autocomplete="current-password"
+							placeholder="••••••••"
+							class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-900 px-4 py-3 text-sm text-white shadow-sm transition-all placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+						/>
+					</div>
+
+					<div id="error-message" class="hidden rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-400 border border-red-500/20"></div>
+
+					<button
+						type="submit"
+						class="flex w-full cursor-pointer items-center justify-center rounded-xl bg-blue-600 px-4 py-3 text-sm font-medium text-white shadow-lg shadow-blue-600/10 transition-all hover:bg-blue-500 hover:shadow-blue-600/20 focus:outline-none focus:ring-4 focus:ring-blue-500/20 disabled:cursor-not-allowed disabled:opacity-50"
+					>
+						<span id="btn-text">Iniciar sesión</span>
+						<span id="btn-spinner" class="hidden">
+							<svg class="h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+								<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+								<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+							</svg>
+						</span>
+					</button>
+				</form>
+
+				<div class="mt-8 rounded-xl border border-gray-800 bg-gray-900/50 p-4">
+					<p class="text-xs font-medium text-gray-500">CREDENCIALES DE PRUEBA</p>
+					<div class="mt-2 space-y-1 text-sm text-gray-400">
+						<p><span class="font-medium text-gray-300">Email:</span> admin@jasodev.com</p>
+						<p><span class="font-medium text-gray-300">Contraseña:</span> admin123</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</Layout>
+
+<script>
+	const DEMO_CREDENTIALS = {
+		email: 'admin@jasodev.com',
+		password: 'admin123',
+	}
+
+	const DEMO_USER = {
+		name: 'Admin',
+		email: 'admin@jasodev.com',
+		role: 'admin',
+	}
+
+	const form = document.getElementById('login-form') as HTMLFormElement
+	const errorMessage = document.getElementById('error-message') as HTMLDivElement
+	const btnText = document.getElementById('btn-text') as HTMLSpanElement
+	const btnSpinner = document.getElementById('btn-spinner') as HTMLSpanElement
+	const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement
+
+	function showError(msg: string) {
+		errorMessage.textContent = msg
+		errorMessage.classList.remove('hidden')
+	}
+
+	function hideError() {
+		errorMessage.classList.add('hidden')
+	}
+
+	function setLoading(loading: boolean) {
+		submitBtn.disabled = loading
+		btnText.classList.toggle('hidden', loading)
+		btnSpinner.classList.toggle('hidden', !loading)
+	}
+
+	form.addEventListener('submit', async (e) => {
+		e.preventDefault()
+		hideError()
+
+		const email = (document.getElementById('email') as HTMLInputElement).value.trim()
+		const password = (document.getElementById('password') as HTMLInputElement).value
+
+		if (!email || !password) {
+			showError('Todos los campos son obligatorios.')
+			return
+		}
+
+		setLoading(true)
+
+		try {
+			const res = await fetch('/api/auth/login', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ email, password }),
+			})
+
+			if (res.ok) {
+				const data = await res.json()
+				localStorage.setItem('token', data.token)
+				localStorage.setItem('user', JSON.stringify(data.user))
+				window.location.href = '/dashboard'
+				return
+			}
+
+			throw new Error('backend_unavailable')
+		} catch (err: any) {
+			if (email === DEMO_CREDENTIALS.email && password === DEMO_CREDENTIALS.password) {
+				localStorage.setItem('token', 'demo-token-jasodev-2025')
+				localStorage.setItem('user', JSON.stringify(DEMO_USER))
+				window.location.href = '/dashboard'
+				return
+			}
+
+			showError('Credenciales incorrectas. Usa las credenciales de prueba mostradas abajo.')
+		} finally {
+			setLoading(false)
+		}
+	})
+</script>

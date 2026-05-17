@@ -1,0 +1,154 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="Producto - JasoDev" dark>
+	<header class="border-b border-gray-800 bg-gray-950">
+		<div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+			<a href="/" class="text-xl font-bold tracking-tight text-white">JasoDev</a>
+			<nav class="flex items-center gap-6 text-sm font-medium">
+				<a href="/" class="text-gray-300 hover:text-white transition-colors">Inicio</a>
+				<a href="/#productos" class="text-gray-300 hover:text-white transition-colors">Productos</a>
+				<a href="/#contacto" class="text-gray-300 hover:text-white transition-colors">Contacto</a>
+				<a
+					href="/dashboard/login"
+					class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-500 transition-colors"
+				>
+					Dashboard
+				</a>
+			</nav>
+		</div>
+	</header>
+
+	<main id="product-page" class="min-h-screen bg-gray-950 py-12">
+		<div class="mx-auto max-w-5xl px-6">
+			<a
+				id="back-link"
+				href="/#productos"
+				class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors"
+			>
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+				Volver a productos
+			</a>
+
+			<div id="product-content" class="mt-8 grid gap-10 lg:grid-cols-2">
+			</div>
+
+			<div id="product-not-found" class="hidden py-24 text-center">
+				<div class="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-gray-800">
+					<svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-600"><circle cx="12" cy="12" r="10"/><path d="m9 9 6 6"/><path d="m15 9-6 6"/></svg>
+				</div>
+				<h2 class="mt-6 text-xl font-semibold text-white">Producto no encontrado</h2>
+				<p class="mt-2 text-gray-400">El producto que buscas no existe o ha sido eliminado.</p>
+				<a
+					href="/#productos"
+					class="mt-6 inline-flex rounded-lg bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-500 transition-colors"
+				>
+					Ver productos
+				</a>
+			</div>
+		</div>
+	</main>
+
+	<footer class="border-t border-gray-800 bg-gray-900 py-8">
+		<div class="mx-auto max-w-7xl px-6 text-center text-sm text-gray-500">
+			&copy; {new Date().getFullYear()} JasoDev. Todos los derechos reservados.
+		</div>
+	</footer>
+</Layout>
+
+<script>
+	interface Product {
+		id: string
+		name: string
+		description: string
+		category: string
+		sku: string
+		price: number
+		stock: number
+		image: string
+	}
+
+	function escapeHtml(str: string): string {
+		const div = document.createElement('div')
+		div.textContent = str
+		return div.innerHTML
+	}
+
+	const params = new URLSearchParams(window.location.search)
+	const productId = params.get('id')
+
+	const notFound = document.getElementById('product-not-found')!
+	const content = document.getElementById('product-content')!
+	const backLink = document.getElementById('back-link') as HTMLAnchorElement
+
+	if (document.referrer && document.referrer !== window.location.href) {
+		backLink.href = document.referrer
+	}
+
+	if (!productId) {
+		notFound.classList.remove('hidden')
+	} else {
+		let products: Product[] = []
+		try {
+			products = JSON.parse(localStorage.getItem('jasodev_products') || '[]')
+		} catch {}
+
+		const product = products.find((p) => p.id === productId)
+
+		if (!product) {
+			notFound.classList.remove('hidden')
+		} else {
+			content.innerHTML = `
+				<div class="aspect-square overflow-hidden rounded-2xl bg-gray-800">
+					${product.image
+						? `<img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}" class="h-full w-full object-cover" onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden')"/>`
+						: ''
+					}
+					<div class="${product.image ? 'hidden' : ''} flex h-full w-full items-center justify-center">
+						<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" class="text-gray-600"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>
+					</div>
+				</div>
+				<div class="flex flex-col justify-center">
+					<span class="inline-block w-fit rounded-full bg-gray-800 px-3 py-1 text-xs font-medium text-gray-300">${escapeHtml(product.category)}</span>
+					<h1 class="mt-3 text-3xl font-bold text-white">${escapeHtml(product.name)}</h1>
+					<p class="mt-1 text-sm text-gray-500">SKU: ${escapeHtml(product.sku)}</p>
+					<p class="mt-6 text-gray-300 leading-relaxed">${escapeHtml(product.description || 'Sin descripción.')}</p>
+					<div class="mt-6 flex items-center gap-4">
+						<span class="text-3xl font-bold text-white">${product.price.toFixed(2)} €</span>
+						<span class="inline-flex items-center rounded-full px-3 py-1 text-xs font-medium ${product.stock > 0 ? 'bg-green-500/10 text-green-400' : 'bg-red-500/10 text-red-400'}">
+							${product.stock > 0 ? `${product.stock} en stock` : 'Agotado'}
+						</span>
+					</div>
+					<div class="mt-8 flex items-center gap-3">
+						<button
+							id="buy-btn"
+							${product.stock === 0 ? 'disabled' : ''}
+							class="rounded-lg bg-blue-600 px-8 py-3 font-medium text-white hover:bg-blue-500 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+						>
+							${product.stock > 0 ? 'Añadir al carrito' : 'Agotado'}
+						</button>
+						<a
+							href="/#productos"
+							class="rounded-lg border border-gray-700 px-6 py-3 font-medium text-gray-300 hover:border-gray-500 hover:text-white transition-colors"
+						>
+							Seguir comprando
+						</a>
+					</div>
+				</div>
+			`
+
+			const buyBtn = document.getElementById('buy-btn')
+			if (buyBtn && product.stock > 0) {
+				buyBtn.addEventListener('click', () => {
+					buyBtn.textContent = '¡Añadido!'
+					buyBtn.classList.add('bg-green-600', 'hover:bg-green-500')
+					setTimeout(() => {
+						buyBtn.textContent = 'Añadir al carrito'
+						buyBtn.classList.remove('bg-green-600', 'hover:bg-green-500')
+					}, 1500)
+				})
+			}
+		}
+	}
+</script>

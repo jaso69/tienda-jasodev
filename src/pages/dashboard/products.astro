@@ -1,0 +1,511 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro'
+---
+
+<DashboardLayout title="Productos">
+	<div class="flex items-center justify-between">
+		<p class="text-sm text-gray-400">Gestiona el catálogo de productos</p>
+		<button
+			id="open-form"
+			type="button"
+			class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-500"
+		>
+			+ Nuevo producto
+		</button>
+	</div>
+
+	<div class="mt-6 rounded-xl border border-gray-800 bg-gray-900">
+		<div class="overflow-x-auto">
+			<table class="w-full text-left text-sm">
+				<thead class="border-b border-gray-800 bg-gray-900/50">
+					<tr>
+						<th class="px-6 py-3 font-medium text-gray-400">Imagen</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Nombre</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Categoría</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Precio</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Stock</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Acciones</th>
+					</tr>
+				</thead>
+				<tbody id="products-tbody" class="divide-y divide-gray-800">
+					<tr id="empty-row">
+						<td class="px-6 py-10 text-center text-gray-500" colspan="6">
+							No hay productos. ¡Crea el primero!
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+
+	<div id="form-overlay" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm" aria-hidden="true"></div>
+
+	<div id="form-panel" class="fixed right-0 top-0 z-50 hidden h-full w-full max-w-lg overflow-y-auto border-l border-gray-800 bg-gray-900 shadow-2xl">
+		<div class="sticky top-0 z-10 flex items-center justify-between border-b border-gray-800 bg-gray-900 px-6 py-4">
+			<h2 id="form-title" class="text-lg font-semibold text-white">Nuevo producto</h2>
+			<button id="close-form" class="rounded-lg p-1 text-gray-400 hover:bg-gray-800 hover:text-white transition-colors">
+				<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+			</button>
+		</div>
+
+		<form id="product-form" class="space-y-5 p-6">
+			<input type="hidden" id="product-id" value="" />
+
+			<div>
+				<label for="product-name" class="block text-sm font-medium text-gray-300">
+					Nombre <span class="text-red-400">*</span>
+				</label>
+				<input
+					type="text"
+					id="product-name"
+					required
+					placeholder="Ej: Arduino Uno R3"
+					class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white shadow-sm transition-all placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+				/>
+			</div>
+
+			<div>
+				<label for="product-description" class="block text-sm font-medium text-gray-300">
+					Descripción
+				</label>
+				<textarea
+					id="product-description"
+					rows="3"
+					placeholder="Descripción corta del producto..."
+					class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white shadow-sm transition-all placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10 resize-none"
+				></textarea>
+			</div>
+
+			<div class="grid grid-cols-2 gap-4">
+				<div>
+					<label for="product-category" class="block text-sm font-medium text-gray-300">
+						Categoría <span class="text-red-400">*</span>
+					</label>
+					<select
+						id="product-category"
+						required
+						class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white shadow-sm transition-all hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+					>
+						<option value="">Seleccionar...</option>
+						<option value="Placas">Placas</option>
+						<option value="Sensores">Sensores</option>
+						<option value="Actuadores">Actuadores / Motores</option>
+						<option value="Módulos">Módulos</option>
+						<option value="Pantallas">Pantallas / Displays</option>
+						<option value="Cables">Cables / Conectores</option>
+						<option value="Kits">Kits</option>
+						<option value="Otros">Otros</option>
+					</select>
+				</div>
+
+				<div>
+					<label for="product-sku" class="block text-sm font-medium text-gray-300">
+						SKU / Código
+					</label>
+					<input
+						type="text"
+						id="product-sku"
+						placeholder="Ej: ARD-UNO-R3"
+						class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white shadow-sm transition-all placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+					/>
+				</div>
+			</div>
+
+			<div class="grid grid-cols-2 gap-4">
+				<div>
+					<label for="product-price" class="block text-sm font-medium text-gray-300">
+						Precio (€) <span class="text-red-400">*</span>
+					</label>
+					<input
+						type="number"
+						id="product-price"
+						required
+						min="0"
+						step="0.01"
+						placeholder="19.99"
+						class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white shadow-sm transition-all placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+					/>
+				</div>
+
+				<div>
+					<label for="product-stock" class="block text-sm font-medium text-gray-300">
+						Stock <span class="text-red-400">*</span>
+					</label>
+					<input
+						type="number"
+						id="product-stock"
+						required
+						min="0"
+						step="1"
+						placeholder="10"
+						class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white shadow-sm transition-all placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+					/>
+				</div>
+			</div>
+
+			<div>
+				<label class="block text-sm font-medium text-gray-300">
+					Imagen del producto
+				</label>
+				<label
+					id="product-image-zone"
+					class="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-700 bg-gray-800 px-4 py-6 transition-colors hover:border-gray-500"
+				>
+					<svg id="upload-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+					<p id="upload-text" class="mt-2 text-xs text-gray-400">Arrastra una imagen o haz clic</p>
+					<p id="upload-hint" class="mt-0.5 text-xs text-gray-500">PNG, JPG o WebP. Máx 2 MB</p>
+					<input
+						type="file"
+						id="product-image"
+						accept="image/png,image/jpeg,image/webp"
+						class="hidden"
+					/>
+				</label>
+				<div id="image-preview" class="mt-3 hidden">
+					<div class="relative">
+						<img id="preview-img" src="" alt="Vista previa" class="h-44 w-full rounded-xl border border-gray-700 object-cover" />
+						<button id="remove-image" type="button" class="absolute right-2 top-2 rounded-lg bg-red-600/80 p-1 text-white hover:bg-red-600 transition-colors">
+							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+						</button>
+					</div>
+				</div>
+			</div>
+
+			<div id="form-error" class="hidden rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-400 border border-red-500/20"></div>
+
+			<div class="flex gap-3 pt-2">
+				<button
+					type="button"
+					id="cancel-form"
+					class="flex-1 rounded-xl border border-gray-700 px-4 py-2.5 text-sm font-medium text-gray-300 transition-colors hover:bg-gray-800"
+				>
+					Cancelar
+				</button>
+				<button
+					type="submit"
+					id="submit-btn"
+					class="flex flex-1 items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-500 disabled:opacity-50"
+				>
+					<span id="submit-text">Guardar producto</span>
+					<span id="submit-spinner" class="hidden">
+						<svg class="h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+							<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+							<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+						</svg>
+					</span>
+				</button>
+			</div>
+		</form>
+	</div>
+</DashboardLayout>
+
+<script>
+	interface Product {
+		id: string
+		name: string
+		description: string
+		category: string
+		sku: string
+		price: number
+		stock: number
+		image: string
+		createdAt: string
+	}
+
+	const STORAGE_KEY = 'jasodev_products'
+	const MAX_IMAGE_SIZE = 2 * 1024 * 1024
+
+	function getProducts(): Product[] {
+		try {
+			return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
+		} catch {
+			return []
+		}
+	}
+
+	function saveProducts(products: Product[]) {
+		localStorage.setItem(STORAGE_KEY, JSON.stringify(products))
+	}
+
+	const overlay = document.getElementById('form-overlay')!
+	const panel = document.getElementById('form-panel')!
+	const form = document.getElementById('product-form') as HTMLFormElement
+	const formTitle = document.getElementById('form-title')!
+	const formError = document.getElementById('form-error')!
+	const submitText = document.getElementById('submit-text')!
+	const submitSpinner = document.getElementById('submit-spinner')!
+	const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement
+	const tbody = document.getElementById('products-tbody')!
+	const emptyRow = document.getElementById('empty-row')!
+	const fileInput = document.getElementById('product-image') as HTMLInputElement
+	const dropZone = document.getElementById('product-image-zone')!
+	const uploadIcon = document.getElementById('upload-icon')!
+	const uploadText = document.getElementById('upload-text')!
+	const uploadHint = document.getElementById('upload-hint')!
+	const imagePreview = document.getElementById('image-preview')!
+	const previewImg = document.getElementById('preview-img') as HTMLImageElement
+	const removeImageBtn = document.getElementById('remove-image')!
+
+	let currentImageDataUrl = ''
+
+	function resetDropZone() {
+		uploadIcon.classList.remove('hidden')
+		uploadText.textContent = 'Arrastra una imagen o haz clic'
+		uploadHint.classList.remove('hidden')
+	}
+
+	function showUploadError(msg: string) {
+		uploadText.textContent = msg
+		uploadText.classList.add('text-red-400')
+		uploadText.classList.remove('text-gray-400')
+		uploadHint.classList.add('hidden')
+		uploadIcon.classList.add('hidden')
+	}
+
+	function handleImageFile(file: File) {
+		if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+			showUploadError('Formato no válido. Usa PNG, JPG o WebP.')
+			return
+		}
+
+		if (file.size > MAX_IMAGE_SIZE) {
+			showUploadError('La imagen supera los 2 MB.')
+			return
+		}
+
+		const reader = new FileReader()
+		reader.onload = () => {
+			currentImageDataUrl = reader.result as string
+			previewImg.src = currentImageDataUrl
+			imagePreview.classList.remove('hidden')
+			dropZone.classList.add('hidden')
+		}
+		reader.readAsDataURL(file)
+	}
+
+	function showImagePreview(dataUrl: string) {
+		if (dataUrl) {
+			currentImageDataUrl = dataUrl
+			previewImg.src = dataUrl
+			imagePreview.classList.remove('hidden')
+			dropZone.classList.add('hidden')
+		} else {
+			clearImage()
+		}
+	}
+
+	function clearImage() {
+		currentImageDataUrl = ''
+		fileInput.value = ''
+		imagePreview.classList.add('hidden')
+		dropZone.classList.remove('hidden')
+		resetDropZone()
+	}
+
+	function openForm(product?: Product) {
+		form.reset()
+		formError.classList.add('hidden')
+		clearImage()
+		;(document.getElementById('product-id') as HTMLInputElement).value = ''
+
+		if (product) {
+			formTitle.textContent = 'Editar producto'
+			submitText.textContent = 'Actualizar producto'
+			;(document.getElementById('product-id') as HTMLInputElement).value = product.id
+			;(document.getElementById('product-name') as HTMLInputElement).value = product.name
+			;(document.getElementById('product-description') as HTMLTextAreaElement).value = product.description
+			;(document.getElementById('product-category') as HTMLSelectElement).value = product.category
+			;(document.getElementById('product-sku') as HTMLInputElement).value = product.sku
+			;(document.getElementById('product-price') as HTMLInputElement).value = String(product.price)
+			;(document.getElementById('product-stock') as HTMLInputElement).value = String(product.stock)
+			if (product.image) showImagePreview(product.image)
+		} else {
+			formTitle.textContent = 'Nuevo producto'
+			submitText.textContent = 'Guardar producto'
+		}
+
+		overlay.classList.remove('hidden')
+		panel.classList.remove('hidden')
+		;(document.getElementById('product-name') as HTMLInputElement).focus()
+	}
+
+	function closeForm() {
+		overlay.classList.add('hidden')
+		panel.classList.add('hidden')
+	}
+
+	function showFormError(msg: string) {
+		formError.textContent = msg
+		formError.classList.remove('hidden')
+	}
+
+	function setSubmitting(loading: boolean) {
+		submitBtn.disabled = loading
+		submitText.classList.toggle('hidden', loading)
+		submitSpinner.classList.toggle('hidden', !loading)
+	}
+
+	function renderProducts() {
+		const products = getProducts()
+		tbody.innerHTML = ''
+
+		if (products.length === 0) {
+			const tr = document.createElement('tr')
+			tr.id = 'empty-row'
+			tr.innerHTML = '<td class="px-6 py-10 text-center text-gray-500" colspan="6">No hay productos. ¡Crea el primero!</td>'
+			tbody.appendChild(tr)
+			return
+		}
+
+		for (const p of products) {
+			const tr = document.createElement('tr')
+			tr.className = 'hover:bg-gray-800/50 transition-colors'
+			tr.innerHTML = `
+				<td class="px-6 py-3">
+					${p.image
+						? `<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" class="h-9 w-9 rounded-lg border border-gray-700 object-cover" onerror="this.style.display='none'" />`
+						: `<div class="flex h-9 w-9 items-center justify-center rounded-lg bg-gray-800 text-xs text-gray-500">N/A</div>`
+					}
+				</td>
+				<td class="px-6 py-3">
+					<p class="font-medium text-white">${escapeHtml(p.name)}</p>
+					${p.description ? `<p class="text-xs text-gray-500 mt-0.5 max-w-48 truncate">${escapeHtml(p.description)}</p>` : ''}
+				</td>
+				<td class="px-6 py-3">
+					<span class="inline-flex items-center rounded-full bg-gray-800 px-2 py-0.5 text-xs text-gray-300">${escapeHtml(p.category)}</span>
+				</td>
+				<td class="px-6 py-3 font-medium text-white">${p.price.toFixed(2)} €</td>
+				<td class="px-6 py-3">
+					<span class="inline-flex items-center rounded-full text-xs font-medium ${p.stock > 5 ? 'bg-green-500/10 text-green-400' : p.stock > 0 ? 'bg-amber-500/10 text-amber-400' : 'bg-red-500/10 text-red-400'} px-2 py-0.5">
+						${p.stock}
+					</span>
+				</td>
+				<td class="px-6 py-3">
+					<div class="flex items-center gap-1">
+						<button class="edit-btn rounded-lg p-1.5 text-gray-400 hover:bg-gray-700 hover:text-white transition-colors" data-id="${p.id}" title="Editar">
+							<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+						</button>
+						<button class="delete-btn rounded-lg p-1.5 text-gray-400 hover:bg-red-500/20 hover:text-red-400 transition-colors" data-id="${p.id}" title="Eliminar">
+							<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+						</button>
+					</div>
+				</td>
+			`
+			tbody.appendChild(tr)
+		}
+
+		tbody.querySelectorAll('.edit-btn').forEach(btn => {
+			btn.addEventListener('click', () => {
+				const id = (btn as HTMLElement).dataset.id!
+				const product = getProducts().find(p => p.id === id)
+				if (product) openForm(product)
+			})
+		})
+
+		tbody.querySelectorAll('.delete-btn').forEach(btn => {
+			btn.addEventListener('click', () => {
+				const id = (btn as HTMLElement).dataset.id!
+				const product = getProducts().find(p => p.id === id)
+				if (product && confirm(`¿Eliminar "${product.name}"?`)) {
+					saveProducts(getProducts().filter(p => p.id !== id))
+					renderProducts()
+				}
+			})
+		})
+	}
+
+	function escapeHtml(str: string): string {
+		const div = document.createElement('div')
+		div.textContent = str
+		return div.innerHTML
+	}
+
+	document.getElementById('open-form')!.addEventListener('click', () => openForm())
+	document.getElementById('close-form')!.addEventListener('click', closeForm)
+	document.getElementById('cancel-form')!.addEventListener('click', closeForm)
+	overlay.addEventListener('click', closeForm)
+
+	fileInput.addEventListener('change', () => {
+		const file = fileInput.files?.[0]
+		if (file) handleImageFile(file)
+	})
+
+	dropZone.addEventListener('dragover', (e) => {
+		e.preventDefault()
+		dropZone.classList.add('border-blue-500', 'bg-gray-800/80')
+	})
+
+	dropZone.addEventListener('dragleave', () => {
+		dropZone.classList.remove('border-blue-500', 'bg-gray-800/80')
+	})
+
+	dropZone.addEventListener('drop', (e) => {
+		e.preventDefault()
+		dropZone.classList.remove('border-blue-500', 'bg-gray-800/80')
+		const file = e.dataTransfer?.files?.[0]
+		if (file) handleImageFile(file)
+	})
+
+	dropZone.addEventListener('click', (e) => {
+		if ((e.target as HTMLElement).closest('#remove-image')) return
+	})
+
+	removeImageBtn.addEventListener('click', (e) => {
+		e.stopPropagation()
+		clearImage()
+	})
+
+	form.addEventListener('submit', (e) => {
+		e.preventDefault()
+		formError.classList.add('hidden')
+
+		const idEl = document.getElementById('product-id') as HTMLInputElement
+		const name = (document.getElementById('product-name') as HTMLInputElement).value.trim()
+		const description = (document.getElementById('product-description') as HTMLTextAreaElement).value.trim()
+		const category = (document.getElementById('product-category') as HTMLSelectElement).value
+		const sku = (document.getElementById('product-sku') as HTMLInputElement).value.trim()
+		const price = parseFloat((document.getElementById('product-price') as HTMLInputElement).value)
+		const stock = parseInt((document.getElementById('product-stock') as HTMLInputElement).value, 10)
+		const image = currentImageDataUrl
+
+		if (!name) { showFormError('El nombre es obligatorio.'); return }
+		if (!category) { showFormError('Selecciona una categoría.'); return }
+		if (isNaN(price) || price < 0) { showFormError('El precio debe ser un número válido.'); return }
+		if (isNaN(stock) || stock < 0) { showFormError('El stock debe ser un número válido.'); return }
+
+		setSubmitting(true)
+
+		const products = getProducts()
+		const existingId = idEl.value
+
+		if (existingId) {
+			const idx = products.findIndex(p => p.id === existingId)
+			if (idx !== -1) {
+				products[idx] = { ...products[idx], name, description, category, sku, price, stock, image }
+			}
+		} else {
+			const product: Product = {
+				id: crypto.randomUUID(),
+				name, description, category, sku, price, stock, image,
+				createdAt: new Date().toISOString(),
+			}
+			products.push(product)
+		}
+
+		saveProducts(products)
+
+		setTimeout(() => {
+			setSubmitting(false)
+			closeForm()
+			renderProducts()
+		}, 300)
+	})
+
+	document.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape' && !panel.classList.contains('hidden')) {
+			closeForm()
+		}
+	})
+
+	renderProducts()
+</script>

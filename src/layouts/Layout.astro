@@ -1,23 +1,29 @@
+---
+import '../styles/global.css'
+
+export interface Props {
+	title?: string
+	description?: string
+	dark?: boolean
+}
+const { title = 'JasoDev - Tienda Arduino', description = 'Componentes de Arduino para tus proyectos', dark = false } = Astro.props
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="es" class:list={[{ 'dark': dark }]}>
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<meta name="description" content={description} />
+		<title>{title}</title>
 	</head>
-	<body>
+	<body class:list={[
+		'min-h-screen antialiased',
+		{ 'bg-gray-950 text-gray-100': dark, 'bg-gray-50 text-gray-900': !dark }
+	]}>
 		<slot />
 	</body>
 </html>
-
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>

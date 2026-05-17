@@ -1,0 +1,33 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro'
+---
+
+<DashboardLayout title="Pedidos">
+	<div class="flex items-center justify-between">
+		<p class="text-sm text-gray-400">Gestiona los pedidos de la tienda</p>
+	</div>
+
+	<div class="mt-6 rounded-xl border border-gray-800 bg-gray-900">
+		<div class="overflow-x-auto">
+			<table class="w-full text-left text-sm">
+				<thead class="border-b border-gray-800 bg-gray-900/50">
+					<tr>
+						<th class="px-6 py-3 font-medium text-gray-400">Pedido</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Cliente</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Fecha</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Estado</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Total</th>
+						<th class="px-6 py-3 font-medium text-gray-400">Acciones</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y divide-gray-800">
+					<tr>
+						<td class="px-6 py-4 text-gray-500" colspan="6">
+							No hay pedidos todavía.
+						</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	</div>
+</DashboardLayout>

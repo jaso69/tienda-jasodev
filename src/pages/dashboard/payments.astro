@@ -1,0 +1,65 @@
+---
+import DashboardLayout from '../../layouts/DashboardLayout.astro'
+---
+
+<DashboardLayout title="Métodos de pago">
+	<div class="flex items-center justify-between">
+		<p class="text-sm text-gray-400">Configura los métodos de pago disponibles en la tienda</p>
+		<button
+			type="button"
+			class="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-500"
+		>
+			+ Nuevo método
+		</button>
+	</div>
+
+	<div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+		<div class="rounded-xl border border-gray-800 bg-gray-900 p-6">
+			<div class="flex items-center gap-3">
+				<span class="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-500/10 text-blue-400">
+					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+				</span>
+				<div>
+					<p class="font-medium text-white">Tarjeta de crédito</p>
+					<p class="text-xs text-gray-400">Visa, Mastercard, AMEX</p>
+				</div>
+			</div>
+			<div class="mt-4 flex items-center justify-between">
+				<span class="inline-flex items-center rounded-full bg-green-500/10 px-2 py-0.5 text-xs font-medium text-green-400">Activo</span>
+				<button class="text-sm text-gray-500 hover:text-gray-300 transition-colors">Editar</button>
+			</div>
+		</div>
+
+		<div class="rounded-xl border border-gray-800 bg-gray-900 p-6">
+			<div class="flex items-center gap-3">
+				<span class="flex h-10 w-10 items-center justify-center rounded-lg bg-purple-500/10 text-purple-400">
+					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+				</span>
+				<div>
+					<p class="font-medium text-white">Transferencia bancaria</p>
+					<p class="text-xs text-gray-400">Pago por transferencia</p>
+				</div>
+			</div>
+			<div class="mt-4 flex items-center justify-between">
+				<span class="inline-flex items-center rounded-full bg-green-500/10 px-2 py-0.5 text-xs font-medium text-green-400">Activo</span>
+				<button class="text-sm text-gray-500 hover:text-gray-300 transition-colors">Editar</button>
+			</div>
+		</div>
+
+		<div class="rounded-xl border border-gray-800 bg-gray-900 p-6">
+			<div class="flex items-center gap-3">
+				<span class="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
+					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></svg>
+				</span>
+				<div>
+					<p class="font-medium text-white">PayPal</p>
+					<p class="text-xs text-gray-400">Pago con cuenta PayPal</p>
+				</div>
+			</div>
+			<div class="mt-4 flex items-center justify-between">
+				<span class="inline-flex items-center rounded-full bg-gray-800 px-2 py-0.5 text-xs font-medium text-gray-400">Inactivo</span>
+				<button class="text-sm text-gray-500 hover:text-gray-300 transition-colors">Editar</button>
+			</div>
+		</div>
+	</div>
+</DashboardLayout>
