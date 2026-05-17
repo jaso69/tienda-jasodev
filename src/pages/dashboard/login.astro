@@ -160,13 +160,20 @@ import Layout from '../../layouts/Layout.astro'
 
 			if (res.ok) {
 				const data = await res.json()
-				localStorage.setItem('token', data.token)
-				localStorage.setItem('user', JSON.stringify(data.user))
+				const token = data.token || data.access_token || data.jwt
+				if (token) {
+					localStorage.setItem('token', token)
+				}
+				if (data.user) {
+					localStorage.setItem('user', JSON.stringify(data.user))
+				}
 				window.location.href = '/dashboard'
 				return
 			}
 
-			throw new Error('backend_unavailable')
+			const errorData = await res.json().catch(() => ({}))
+			const msg = (errorData as any).message || (errorData as any).error || 'Credenciales incorrectas'
+			showError(msg)
 		} catch (err: any) {
 			if (email === DEMO_CREDENTIALS.email && password === DEMO_CREDENTIALS.password) {
 				localStorage.setItem('token', 'demo-token-jasodev-2025')
@@ -175,7 +182,7 @@ import Layout from '../../layouts/Layout.astro'
 				return
 			}
 
-			showError('Credenciales incorrectas. Usa las credenciales de prueba mostradas abajo.')
+			showError('Error de conexión. Usa las credenciales de prueba mostradas abajo.')
 		} finally {
 			setLoading(false)
 		}

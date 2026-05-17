@@ -144,26 +144,18 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 			</div>
 
 			<div>
-				<label class="block text-sm font-medium text-gray-300">
-					Imagen del producto
+				<label for="product-image" class="block text-sm font-medium text-gray-300">
+					URL de la imagen
 				</label>
-				<label
-					id="product-image-zone"
-					class="mt-1.5 flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-700 bg-gray-800 px-4 py-6 transition-colors hover:border-gray-500"
-				>
-					<svg id="upload-icon" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-500"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-					<p id="upload-text" class="mt-2 text-xs text-gray-400">Arrastra una imagen o haz clic</p>
-					<p id="upload-hint" class="mt-0.5 text-xs text-gray-500">PNG, JPG o WebP. Máx 2 MB</p>
-					<input
-						type="file"
-						id="product-image"
-						accept="image/png,image/jpeg,image/webp"
-						class="hidden"
-					/>
-				</label>
+				<input
+					type="url"
+					id="product-image"
+					placeholder="https://ejemplo.com/imagen.jpg"
+					class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white shadow-sm transition-all placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10"
+				/>
 				<div id="image-preview" class="mt-3 hidden">
 					<div class="relative">
-						<img id="preview-img" src="" alt="Vista previa" class="h-44 w-full rounded-xl border border-gray-700 object-cover" />
+						<img id="preview-img" src="" alt="Vista previa" class="h-44 w-full rounded-xl border border-gray-700 object-cover" onerror="this.parentElement.parentElement.classList.add('hidden')" />
 						<button id="remove-image" type="button" class="absolute right-2 top-2 rounded-lg bg-red-600/80 p-1 text-white hover:bg-red-600 transition-colors">
 							<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
 						</button>
@@ -197,6 +189,52 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 			</div>
 		</form>
 	</div>
+
+	<div id="delete-overlay" class="fixed inset-0 z-[60] hidden bg-black/70 backdrop-blur-sm" aria-hidden="true"></div>
+
+	<div id="delete-modal" class="fixed inset-0 z-[70] hidden flex items-center justify-center p-4">
+		<div class="w-full max-w-md rounded-2xl border border-gray-800 bg-gray-900 shadow-2xl">
+			<div class="px-6 pt-6 pb-5 text-center">
+				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-red-500/10">
+					<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-red-400"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+				</div>
+				<h3 class="text-lg font-semibold text-white mb-1">Eliminar producto</h3>
+				<p class="text-sm text-gray-400 mb-5">Esta acción no se puede deshacer. El producto se eliminará permanentemente.</p>
+				<div id="delete-product-card" class="flex items-center gap-3 rounded-xl border border-gray-800 bg-gray-800/50 p-3 mb-2">
+					<div id="delete-product-img" class="h-12 w-12 shrink-0 rounded-lg border border-gray-700 bg-gray-800 flex items-center justify-center overflow-hidden">
+						<img id="delete-product-pic" src="" alt="" class="h-full w-full object-cover hidden" onerror="this.style.display='none'" />
+						<svg id="delete-product-placeholder" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="text-gray-600"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+					</div>
+					<div class="text-left min-w-0">
+						<p id="delete-product-name" class="text-sm font-medium text-white truncate"></p>
+						<p id="delete-product-sku" class="text-xs text-gray-500 truncate"></p>
+					</div>
+				</div>
+			</div>
+			<div class="flex gap-3 px-6 pb-6">
+				<button
+					type="button"
+					id="cancel-delete"
+					class="flex-1 rounded-xl border border-gray-700 px-4 py-2.5 text-sm font-medium text-gray-300 transition-colors hover:bg-gray-800"
+				>
+					Cancelar
+				</button>
+				<button
+					type="button"
+					id="confirm-delete"
+					class="flex flex-1 items-center justify-center rounded-xl bg-red-600 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-red-500 disabled:opacity-50"
+				>
+					<span id="confirm-delete-text">Eliminar</span>
+					<span id="confirm-delete-spinner" class="hidden">
+						<svg class="h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+							<circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+							<path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+						</svg>
+					</span>
+				</button>
+			</div>
+		</div>
+	</div>
 </DashboardLayout>
 
 <script>
@@ -213,7 +251,6 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 	}
 
 	const STORAGE_KEY = 'jasodev_products'
-	const MAX_IMAGE_SIZE = 2 * 1024 * 1024
 
 	function getProducts(): Product[] {
 		try {
@@ -237,69 +274,82 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 	const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement
 	const tbody = document.getElementById('products-tbody')!
 	const emptyRow = document.getElementById('empty-row')!
-	const fileInput = document.getElementById('product-image') as HTMLInputElement
-	const dropZone = document.getElementById('product-image-zone')!
-	const uploadIcon = document.getElementById('upload-icon')!
-	const uploadText = document.getElementById('upload-text')!
-	const uploadHint = document.getElementById('upload-hint')!
+	const imageInput = document.getElementById('product-image') as HTMLInputElement
 	const imagePreview = document.getElementById('image-preview')!
 	const previewImg = document.getElementById('preview-img') as HTMLImageElement
 	const removeImageBtn = document.getElementById('remove-image')!
 
-	let currentImageDataUrl = ''
+	let currentImageUrl = ''
+	let productToDelete: Product | null = null
 
-	function resetDropZone() {
-		uploadIcon.classList.remove('hidden')
-		uploadText.textContent = 'Arrastra una imagen o haz clic'
-		uploadHint.classList.remove('hidden')
+	const deleteOverlay = document.getElementById('delete-overlay')!
+	const deleteModal = document.getElementById('delete-modal')!
+	const deleteProductName = document.getElementById('delete-product-name')!
+	const deleteProductSku = document.getElementById('delete-product-sku')!
+	const deleteProductPic = document.getElementById('delete-product-pic') as HTMLImageElement
+	const deleteProductPlaceholder = document.getElementById('delete-product-placeholder')!
+	const confirmDeleteText = document.getElementById('confirm-delete-text')!
+	const confirmDeleteSpinner = document.getElementById('confirm-delete-spinner')!
+	const confirmDeleteBtn = document.getElementById('confirm-delete') as HTMLButtonElement
+
+	function openDeleteModal(product: Product) {
+		productToDelete = product
+		deleteProductName.textContent = product.name
+		deleteProductSku.textContent = product.sku || ''
+		if (product.image) {
+			deleteProductPic.src = product.image
+			deleteProductPic.classList.remove('hidden')
+			deleteProductPlaceholder.classList.add('hidden')
+		} else {
+			deleteProductPic.classList.add('hidden')
+			deleteProductPlaceholder.classList.remove('hidden')
+		}
+		confirmDeleteBtn.disabled = false
+		confirmDeleteText.classList.remove('hidden')
+		confirmDeleteSpinner.classList.add('hidden')
+		deleteOverlay.classList.remove('hidden')
+		deleteModal.classList.remove('hidden')
 	}
 
-	function showUploadError(msg: string) {
-		uploadText.textContent = msg
-		uploadText.classList.add('text-red-400')
-		uploadText.classList.remove('text-gray-400')
-		uploadHint.classList.add('hidden')
-		uploadIcon.classList.add('hidden')
+	function closeDeleteModal() {
+		deleteOverlay.classList.add('hidden')
+		deleteModal.classList.add('hidden')
+		productToDelete = null
 	}
 
-	function handleImageFile(file: File) {
-		if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-			showUploadError('Formato no válido. Usa PNG, JPG o WebP.')
-			return
-		}
+	deleteOverlay.addEventListener('click', closeDeleteModal)
+	document.getElementById('cancel-delete')!.addEventListener('click', closeDeleteModal)
 
-		if (file.size > MAX_IMAGE_SIZE) {
-			showUploadError('La imagen supera los 2 MB.')
-			return
-		}
+	confirmDeleteBtn.addEventListener('click', async () => {
+		if (!productToDelete) return
 
-		const reader = new FileReader()
-		reader.onload = () => {
-			currentImageDataUrl = reader.result as string
-			previewImg.src = currentImageDataUrl
+		confirmDeleteBtn.disabled = true
+		confirmDeleteText.classList.add('hidden')
+		confirmDeleteSpinner.classList.remove('hidden')
+
+		try {
+			await deleteFromApi(productToDelete.id)
+		} catch {}
+
+		saveProducts(getProducts().filter(p => p.id !== productToDelete.id))
+		closeDeleteModal()
+		renderProducts()
+	})
+
+	function showImagePreview(url: string) {
+		if (url) {
+			currentImageUrl = url
+			previewImg.src = url
 			imagePreview.classList.remove('hidden')
-			dropZone.classList.add('hidden')
-		}
-		reader.readAsDataURL(file)
-	}
-
-	function showImagePreview(dataUrl: string) {
-		if (dataUrl) {
-			currentImageDataUrl = dataUrl
-			previewImg.src = dataUrl
-			imagePreview.classList.remove('hidden')
-			dropZone.classList.add('hidden')
 		} else {
 			clearImage()
 		}
 	}
 
 	function clearImage() {
-		currentImageDataUrl = ''
-		fileInput.value = ''
+		currentImageUrl = ''
+		imageInput.value = ''
 		imagePreview.classList.add('hidden')
-		dropZone.classList.remove('hidden')
-		resetDropZone()
 	}
 
 	function openForm(product?: Product) {
@@ -318,7 +368,10 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 			;(document.getElementById('product-sku') as HTMLInputElement).value = product.sku
 			;(document.getElementById('product-price') as HTMLInputElement).value = String(product.price)
 			;(document.getElementById('product-stock') as HTMLInputElement).value = String(product.stock)
-			if (product.image) showImagePreview(product.image)
+			if (product.image) {
+				imageInput.value = product.image
+				showImagePreview(product.image)
+			}
 		} else {
 			formTitle.textContent = 'Nuevo producto'
 			submitText.textContent = 'Guardar producto'
@@ -406,10 +459,7 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 			btn.addEventListener('click', () => {
 				const id = (btn as HTMLElement).dataset.id!
 				const product = getProducts().find(p => p.id === id)
-				if (product && confirm(`¿Eliminar "${product.name}"?`)) {
-					saveProducts(getProducts().filter(p => p.id !== id))
-					renderProducts()
-				}
+				if (product) openDeleteModal(product)
 			})
 		})
 	}
@@ -425,29 +475,13 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 	document.getElementById('cancel-form')!.addEventListener('click', closeForm)
 	overlay.addEventListener('click', closeForm)
 
-	fileInput.addEventListener('change', () => {
-		const file = fileInput.files?.[0]
-		if (file) handleImageFile(file)
-	})
-
-	dropZone.addEventListener('dragover', (e) => {
-		e.preventDefault()
-		dropZone.classList.add('border-blue-500', 'bg-gray-800/80')
-	})
-
-	dropZone.addEventListener('dragleave', () => {
-		dropZone.classList.remove('border-blue-500', 'bg-gray-800/80')
-	})
-
-	dropZone.addEventListener('drop', (e) => {
-		e.preventDefault()
-		dropZone.classList.remove('border-blue-500', 'bg-gray-800/80')
-		const file = e.dataTransfer?.files?.[0]
-		if (file) handleImageFile(file)
-	})
-
-	dropZone.addEventListener('click', (e) => {
-		if ((e.target as HTMLElement).closest('#remove-image')) return
+	imageInput.addEventListener('input', () => {
+		const url = imageInput.value.trim()
+		if (url) {
+			showImagePreview(url)
+		} else {
+			clearImage()
+		}
 	})
 
 	removeImageBtn.addEventListener('click', (e) => {
@@ -455,7 +489,124 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 		clearImage()
 	})
 
-	form.addEventListener('submit', (e) => {
+	async function loadProductsFromApi() {
+		const token = localStorage.getItem('token')
+		const headers: Record<string, string> = { 'Accept': 'application/json' }
+		if (token) {
+			headers['Authorization'] = `Bearer ${token}`
+		}
+
+		try {
+			const res = await fetch('/api/products/list', { headers })
+
+			if (res.ok) {
+				const data = await res.json()
+				if (Array.isArray(data)) {
+					const products: Product[] = data.map((item: any) => ({
+						id: item.id || '',
+						name: item.nombre_producto || item.name || '',
+						description: item.producto_descripcion || item.description || '',
+						category: item.categoria_id || item.category || '',
+						sku: item.producto_sku || item.sku || '',
+						price: Number(item.producto_precio) || Number(item.price) || 0,
+						stock: Number(item.producto_stock) || Number(item.stock) || 0,
+						image: item.producto_imagen || item.image || '',
+						createdAt: item.created_at || item.createdAt || '',
+					}))
+					saveProducts(products)
+				}
+			}
+		} catch {}
+
+		renderProducts()
+	}
+
+	async function submitToApi(productData: Record<string, unknown>) {
+		const token = localStorage.getItem('token')
+		const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+		if (token) {
+			headers['Authorization'] = `Bearer ${token}`
+		}
+
+		const res = await fetch('/api/products/create', {
+			method: 'POST',
+			headers,
+			body: JSON.stringify(productData),
+		})
+
+		if (!res.ok) {
+			const err = await res.json().catch(() => ({}))
+			throw new Error((err as any).error || 'Error al guardar el producto')
+		}
+
+		const data = await res.json()
+
+		return {
+			id: data.id || crypto.randomUUID(),
+			name: data.nombre_producto || productData.name,
+			description: data.producto_descripcion || productData.description,
+			category: data.categoria_id || productData.category,
+			sku: data.producto_sku || productData.sku,
+			price: Number(data.producto_precio) || productData.price,
+			stock: Number(data.producto_stock) || productData.stock,
+			image: data.producto_imagen || productData.image,
+			createdAt: data.created_at || new Date().toISOString(),
+		} as Product
+	}
+
+	async function updateToApi(id: string, productData: Record<string, unknown>) {
+		const token = localStorage.getItem('token')
+		const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+		if (token) {
+			headers['Authorization'] = `Bearer ${token}`
+		}
+
+		const res = await fetch('/api/products/update', {
+			method: 'PUT',
+			headers,
+			body: JSON.stringify({ id, ...productData }),
+		})
+
+		if (!res.ok) {
+			const err = await res.json().catch(() => ({}))
+			throw new Error((err as any).error || 'Error al actualizar el producto')
+		}
+
+		const data = await res.json()
+
+		return {
+			id: data.id || id,
+			name: data.nombre_producto || productData.name,
+			description: data.producto_descripcion || productData.description,
+			category: data.categoria_id || productData.category,
+			sku: data.producto_sku || productData.sku,
+			price: Number(data.producto_precio) || productData.price,
+			stock: Number(data.producto_stock) || productData.stock,
+			image: data.producto_imagen || productData.image,
+			createdAt: data.created_at || new Date().toISOString(),
+		} as Product
+	}
+
+	async function deleteFromApi(id: string) {
+		const token = localStorage.getItem('token')
+		const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+		if (token) {
+			headers['Authorization'] = `Bearer ${token}`
+		}
+
+		const res = await fetch('/api/products/delete', {
+			method: 'POST',
+			headers,
+			body: JSON.stringify({ id }),
+		})
+
+		if (!res.ok) {
+			const err = await res.json().catch(() => ({}))
+			throw new Error((err as any).error || 'Error al eliminar el producto')
+		}
+	}
+
+	form.addEventListener('submit', async (e) => {
 		e.preventDefault()
 		formError.classList.add('hidden')
 
@@ -466,7 +617,7 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 		const sku = (document.getElementById('product-sku') as HTMLInputElement).value.trim()
 		const price = parseFloat((document.getElementById('product-price') as HTMLInputElement).value)
 		const stock = parseInt((document.getElementById('product-stock') as HTMLInputElement).value, 10)
-		const image = currentImageDataUrl
+		const image = imageInput.value.trim()
 
 		if (!name) { showFormError('El nombre es obligatorio.'); return }
 		if (!category) { showFormError('Selecciona una categoría.'); return }
@@ -478,34 +629,56 @@ import DashboardLayout from '../../layouts/DashboardLayout.astro'
 		const products = getProducts()
 		const existingId = idEl.value
 
-		if (existingId) {
-			const idx = products.findIndex(p => p.id === existingId)
-			if (idx !== -1) {
-				products[idx] = { ...products[idx], name, description, category, sku, price, stock, image }
-			}
-		} else {
-			const product: Product = {
-				id: crypto.randomUUID(),
-				name, description, category, sku, price, stock, image,
-				createdAt: new Date().toISOString(),
-			}
-			products.push(product)
-		}
+		try {
+			const productData = { name, description, category, sku, price, stock, image }
 
-		saveProducts(products)
+			if (existingId) {
+				try {
+					const updated = await updateToApi(existingId, productData)
+					const idx = products.findIndex(p => p.id === existingId)
+					if (idx !== -1) {
+						products[idx] = updated
+					}
+				} catch (apiErr: any) {
+					showFormError(apiErr.message || 'Error al actualizar el producto en el servidor')
+					setSubmitting(false)
+					return
+				}
+			} else {
+				let product: Product
+				try {
+					product = await submitToApi(productData)
+				} catch (apiErr: any) {
+					showFormError(apiErr.message || 'Error al crear el producto en el servidor')
+					setSubmitting(false)
+					return
+				}
 
-		setTimeout(() => {
+				products.push(product)
+			}
+
+			saveProducts(products)
+
+			setTimeout(() => {
+				setSubmitting(false)
+				closeForm()
+				renderProducts()
+			}, 300)
+		} catch (err: any) {
+			showFormError(err.message || 'Error inesperado')
 			setSubmitting(false)
-			closeForm()
-			renderProducts()
-		}, 300)
+		}
 	})
 
 	document.addEventListener('keydown', (e) => {
-		if (e.key === 'Escape' && !panel.classList.contains('hidden')) {
-			closeForm()
+		if (e.key === 'Escape') {
+			if (!deleteModal.classList.contains('hidden')) {
+				closeDeleteModal()
+			} else if (!panel.classList.contains('hidden')) {
+				closeForm()
+			}
 		}
 	})
 
-	renderProducts()
+	loadProductsFromApi()
 </script>
