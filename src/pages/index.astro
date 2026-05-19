@@ -10,6 +10,10 @@ import Layout from '../layouts/Layout.astro'
 				<a href="/" class="text-gray-300 hover:text-white transition-colors">Inicio</a>
 				<a href="#productos" class="text-gray-300 hover:text-white transition-colors">Productos</a>
 				<a href="#contacto" class="text-gray-300 hover:text-white transition-colors">Contacto</a>
+				<button id="cart-btn" class="relative rounded-lg p-2 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors" aria-label="Abrir carrito">
+					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+					<span class="cart-btn-badge absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white px-1">0</span>
+				</button>
 				<a
 					href="/dashboard/login"
 					class="rounded-lg bg-blue-600 px-4 py-2 text-white hover:bg-blue-500 transition-colors"

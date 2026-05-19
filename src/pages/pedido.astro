@@ -1,0 +1,510 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+
+<Layout title="Realizar pedido - JasoDev" dark>
+	<header class="border-b border-gray-800 bg-gray-950">
+		<div class="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
+			<a href="/" class="text-xl font-bold tracking-tight text-white">JasoDev</a>
+			<nav class="flex items-center gap-6 text-sm font-medium">
+				<a href="/" class="text-gray-300 hover:text-white transition-colors">Inicio</a>
+				<a href="/#productos" class="text-gray-300 hover:text-white transition-colors">Productos</a>
+				<button id="cart-btn" class="relative rounded-lg p-2 text-gray-300 hover:bg-gray-800 hover:text-white transition-colors" aria-label="Abrir carrito">
+					<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+					<span class="cart-btn-badge absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-blue-600 text-[10px] font-bold text-white px-1">0</span>
+				</button>
+			</nav>
+		</div>
+	</header>
+
+	<main class="min-h-screen bg-gray-950 py-10">
+		<div class="mx-auto max-w-5xl px-6">
+			<a href="/" class="inline-flex items-center gap-1 text-sm text-gray-400 hover:text-white transition-colors">
+				<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+				Seguir comprando
+			</a>
+
+			<h1 class="mt-4 text-3xl font-bold text-white">Realizar pedido</h1>
+
+			<div class="mt-8 grid gap-8 lg:grid-cols-5">
+				<div class="lg:col-span-3 space-y-6">
+					<div id="cart-summary" class="rounded-2xl border border-gray-800 bg-gray-900">
+						<div class="border-b border-gray-800 px-6 py-4">
+							<h2 class="font-semibold text-white">Resumen del carrito</h2>
+						</div>
+						<div id="cart-summary-items" class="divide-y divide-gray-800 px-6">
+							<p id="cart-summary-empty" class="py-10 text-center text-sm text-gray-500">El carrito está vacío</p>
+						</div>
+						<div id="cart-summary-footer" class="hidden border-t border-gray-800 px-6 py-4 space-y-3">
+							<div class="flex justify-between text-sm text-gray-400">
+								<span>Subtotal</span>
+								<span id="summary-subtotal">0.00 €</span>
+							</div>
+							<div class="flex justify-between text-base font-semibold text-white border-t border-gray-800 pt-3">
+								<span>Total</span>
+								<span id="summary-total">0.00 €</span>
+							</div>
+						</div>
+					</div>
+
+					<div id="auth-section" class="rounded-2xl border border-gray-800 bg-gray-900">
+						<div class="border-b border-gray-800">
+							<div class="flex">
+								<button id="tab-login" class="flex-1 px-6 py-3 text-sm font-medium text-white border-b-2 border-blue-500 transition-colors">Iniciar sesión</button>
+								<button id="tab-register" class="flex-1 px-6 py-3 text-sm font-medium text-gray-400 border-b-2 border-transparent hover:text-gray-300 transition-colors">Registrarse</button>
+							</div>
+						</div>
+
+						<div id="section-login" class="p-6">
+							<form id="login-form" class="space-y-4">
+								<div>
+									<label for="login-email" class="block text-sm font-medium text-gray-300">Correo electrónico</label>
+									<input type="email" id="login-email" required placeholder="tu@email.com" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+								</div>
+								<div>
+									<label for="login-password" class="block text-sm font-medium text-gray-300">Contraseña</label>
+									<input type="password" id="login-password" required placeholder="••••••••" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+								</div>
+								<div id="login-error" class="hidden rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-400 border border-red-500/20"></div>
+								<button type="submit" id="login-btn" class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-500 transition-colors disabled:opacity-50">
+									<span id="login-btn-text">Iniciar sesión</span>
+									<span id="login-btn-spinner" class="hidden">
+										<svg class="mx-auto h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+									</span>
+								</button>
+							</form>
+						</div>
+
+						<div id="section-register" class="hidden p-6">
+							<form id="register-form" class="space-y-4">
+								<div class="grid grid-cols-2 gap-4">
+									<div>
+										<label for="reg-nombre" class="block text-sm font-medium text-gray-300">Nombre <span class="text-red-400">*</span></label>
+										<input type="text" id="reg-nombre" required placeholder="Tu nombre" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+									</div>
+									<div>
+										<label for="reg-apellido1" class="block text-sm font-medium text-gray-300">Primer apellido <span class="text-red-400">*</span></label>
+										<input type="text" id="reg-apellido1" required placeholder="Primer apellido" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+									</div>
+								</div>
+								<div>
+									<label for="reg-apellido2" class="block text-sm font-medium text-gray-300">Segundo apellido</label>
+									<input type="text" id="reg-apellido2" placeholder="Segundo apellido" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+								</div>
+								<div class="grid grid-cols-2 gap-4">
+									<div>
+										<label for="reg-email" class="block text-sm font-medium text-gray-300">Correo electrónico <span class="text-red-400">*</span></label>
+										<input type="email" id="reg-email" required placeholder="tu@email.com" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+									</div>
+									<div>
+										<label for="reg-telefono" class="block text-sm font-medium text-gray-300">Teléfono</label>
+										<input type="tel" id="reg-telefono" placeholder="+34 600 000 000" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+									</div>
+								</div>
+								<div>
+									<label for="reg-direccion" class="block text-sm font-medium text-gray-300">Dirección <span class="text-red-400">*</span></label>
+									<input type="text" id="reg-direccion" required placeholder="Calle, número, piso..." class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+								</div>
+								<div class="grid grid-cols-3 gap-4">
+									<div>
+										<label for="reg-ciudad" class="block text-sm font-medium text-gray-300">Ciudad <span class="text-red-400">*</span></label>
+										<input type="text" id="reg-ciudad" required placeholder="Ciudad" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+									</div>
+									<div>
+										<label for="reg-provincia" class="block text-sm font-medium text-gray-300">Provincia <span class="text-red-400">*</span></label>
+										<input type="text" id="reg-provincia" required placeholder="Provincia" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+									</div>
+									<div>
+										<label for="reg-cp" class="block text-sm font-medium text-gray-300">Código postal <span class="text-red-400">*</span></label>
+										<input type="text" id="reg-cp" required placeholder="28001" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+									</div>
+								</div>
+								<div class="grid grid-cols-2 gap-4">
+									<div>
+										<label for="reg-password" class="block text-sm font-medium text-gray-300">Contraseña <span class="text-red-400">*</span></label>
+										<input type="password" id="reg-password" required placeholder="Mínimo 6 caracteres" minlength="6" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+									</div>
+									<div>
+										<label for="reg-confirm" class="block text-sm font-medium text-gray-300">Confirmar contraseña <span class="text-red-400">*</span></label>
+										<input type="password" id="reg-confirm" required placeholder="Repite la contraseña" minlength="6" class="mt-1.5 block w-full rounded-xl border border-gray-700 bg-gray-800 px-4 py-2.5 text-sm text-white placeholder:text-gray-500 hover:border-gray-600 focus:border-blue-500 focus:outline-none focus:ring-4 focus:ring-blue-500/10" />
+									</div>
+								</div>
+								<div id="register-error" class="hidden rounded-xl bg-red-500/10 px-4 py-3 text-sm text-red-400 border border-red-500/20"></div>
+								<button type="submit" id="register-btn" class="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-500 transition-colors disabled:opacity-50">
+									<span id="register-btn-text">Crear cuenta</span>
+									<span id="register-btn-spinner" class="hidden">
+										<svg class="mx-auto h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+									</span>
+								</button>
+							</form>
+						</div>
+					</div>
+				</div>
+
+				<div class="lg:col-span-2">
+					<div class="sticky top-8 rounded-2xl border border-gray-800 bg-gray-900 p-6">
+						<h2 class="font-semibold text-white mb-4">Confirmar pedido</h2>
+
+						<div id="auth-pending" class="space-y-3">
+							<p class="text-sm text-gray-400">Inicia sesión o regístrate para continuar con el pedido.</p>
+						</div>
+
+						<div id="auth-done" class="hidden space-y-4">
+							<div class="flex items-center gap-3 rounded-xl bg-green-500/10 border border-green-500/20 px-4 py-3">
+								<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-400"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+								<span id="auth-user-name" class="text-sm font-medium text-green-400"></span>
+							</div>
+
+							<button id="place-order-btn" class="w-full rounded-xl bg-green-600 px-4 py-3 text-sm font-medium text-white hover:bg-green-500 transition-colors disabled:opacity-50">
+								<span id="order-btn-text">Confirmar pedido</span>
+								<span id="order-btn-spinner" class="hidden">
+									<svg class="mx-auto h-5 w-5 animate-spin text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+								</span>
+							</button>
+							<button id="logout-btn" class="w-full rounded-xl border border-gray-700 px-4 py-2.5 text-sm text-gray-400 hover:border-gray-500 hover:text-white transition-colors">Cerrar sesión</button>
+						</div>
+
+						<div id="order-success" class="hidden space-y-4 text-center py-6">
+							<div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-500/10">
+								<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-green-400"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+							</div>
+							<h3 class="text-lg font-semibold text-white">¡Pedido realizado!</h3>
+							<p class="text-sm text-gray-400">Recibirás un email con la confirmación.</p>
+							<a href="/" class="inline-block rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-medium text-white hover:bg-blue-500 transition-colors">Volver a la tienda</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<footer class="border-t border-gray-800 bg-gray-900 py-8">
+		<div class="mx-auto max-w-7xl px-6 text-center text-sm text-gray-500">
+			&copy; {new Date().getFullYear()} JasoDev. Todos los derechos reservados.
+		</div>
+	</footer>
+</Layout>
+
+<script>
+	interface CartItem {
+		id: string
+		name: string
+		price: number
+		image: string
+		stock: number
+		quantity: number
+	}
+
+	const CART_KEY = 'jasodev_cart'
+	const TOKEN_KEY = 'token'
+	const USER_KEY = 'user'
+
+	function getCart(): CartItem[] {
+		try { return JSON.parse(localStorage.getItem(CART_KEY) || '[]') } catch { return [] }
+	}
+
+	const cartSummaryItems = document.getElementById('cart-summary-items')!
+	const cartSummaryEmpty = document.getElementById('cart-summary-empty')!
+	const cartSummaryFooter = document.getElementById('cart-summary-footer')!
+	const summarySubtotal = document.getElementById('summary-subtotal')!
+	const summaryTotal = document.getElementById('summary-total')!
+
+	const tabLogin = document.getElementById('tab-login')!
+	const tabRegister = document.getElementById('tab-register')!
+	const sectionLogin = document.getElementById('section-login')!
+	const sectionRegister = document.getElementById('section-register')!
+
+	const loginForm = document.getElementById('login-form') as HTMLFormElement
+	const loginError = document.getElementById('login-error')!
+	const loginBtn = document.getElementById('login-btn') as HTMLButtonElement
+	const loginBtnText = document.getElementById('login-btn-text')!
+	const loginBtnSpinner = document.getElementById('login-btn-spinner')!
+
+	const registerForm = document.getElementById('register-form') as HTMLFormElement
+	const registerError = document.getElementById('register-error')!
+	const registerBtn = document.getElementById('register-btn') as HTMLButtonElement
+	const registerBtnText = document.getElementById('register-btn-text')!
+	const registerBtnSpinner = document.getElementById('register-btn-spinner')!
+
+	const authPending = document.getElementById('auth-pending')!
+	const authDone = document.getElementById('auth-done')!
+	const authUserName = document.getElementById('auth-user-name')!
+	const placeOrderBtn = document.getElementById('place-order-btn') as HTMLButtonElement
+	const orderBtnText = document.getElementById('order-btn-text')!
+	const orderBtnSpinner = document.getElementById('order-btn-spinner')!
+
+	const orderSuccess = document.getElementById('order-success')!
+
+	function renderCartSummary() {
+		const cart = getCart()
+		cartSummaryItems.querySelectorAll('.flex').forEach(el => el.remove())
+
+		if (cart.length === 0) {
+			cartSummaryEmpty.classList.remove('hidden')
+			cartSummaryFooter.classList.add('hidden')
+			return
+		}
+
+		cartSummaryEmpty.classList.add('hidden')
+		cartSummaryFooter.classList.remove('hidden')
+
+		for (const item of cart) {
+			const row = document.createElement('div')
+			row.className = 'flex gap-3 py-4'
+			row.innerHTML = `
+				<div class="h-14 w-14 shrink-0 rounded-lg border border-gray-700 bg-gray-800 overflow-hidden">
+					${item.image
+						? `<img src="${item.image.replace(/"/g, '&quot;')}" alt="${item.name.replace(/"/g, '&quot;')}" class="h-full w-full object-cover" onerror="this.style.display='none'" />`
+						: `<div class="flex h-full w-full items-center justify-center"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="text-gray-600"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg></div>`
+					}
+				</div>
+				<div class="min-w-0 flex-1">
+					<p class="text-sm font-medium text-white truncate">${item.name.replace(/"/g, '&quot;')}</p>
+					<p class="text-xs text-gray-500">${item.quantity} x ${item.price.toFixed(2)} €</p>
+				</div>
+				<div class="shrink-0">
+					<p class="text-sm font-semibold text-white">${(item.price * item.quantity).toFixed(2)} €</p>
+				</div>
+			`
+			cartSummaryItems.appendChild(row)
+		}
+
+		const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+		summarySubtotal.textContent = `${total.toFixed(2)} €`
+		summaryTotal.textContent = `${total.toFixed(2)} €`
+	}
+
+	function switchTab(tab: 'login' | 'register') {
+		if (tab === 'login') {
+			tabLogin.classList.add('text-white', 'border-blue-500')
+			tabLogin.classList.remove('text-gray-400', 'border-transparent')
+			tabRegister.classList.add('text-gray-400', 'border-transparent')
+			tabRegister.classList.remove('text-white', 'border-blue-500')
+			sectionLogin.classList.remove('hidden')
+			sectionRegister.classList.add('hidden')
+		} else {
+			tabRegister.classList.add('text-white', 'border-blue-500')
+			tabRegister.classList.remove('text-gray-400', 'border-transparent')
+			tabLogin.classList.add('text-gray-400', 'border-transparent')
+			tabLogin.classList.remove('text-white', 'border-blue-500')
+			sectionLogin.classList.add('hidden')
+			sectionRegister.classList.remove('hidden')
+		}
+	}
+
+	tabLogin.addEventListener('click', () => switchTab('login'))
+	tabRegister.addEventListener('click', () => switchTab('register'))
+
+	function showLoginError(msg: string) {
+		loginError.textContent = msg
+		loginError.classList.remove('hidden')
+	}
+
+	function showRegisterError(msg: string) {
+		registerError.textContent = msg
+		registerError.classList.remove('hidden')
+	}
+
+	function setLoginLoading(loading: boolean) {
+		loginBtn.disabled = loading
+		loginBtnText.classList.toggle('hidden', loading)
+		loginBtnSpinner.classList.toggle('hidden', !loading)
+	}
+
+	function setRegisterLoading(loading: boolean) {
+		registerBtn.disabled = loading
+		registerBtnText.classList.toggle('hidden', loading)
+		registerBtnSpinner.classList.toggle('hidden', !loading)
+	}
+
+	function handleAuthSuccess(token: string, user: { name: string; email: string }) {
+		localStorage.setItem(TOKEN_KEY, token)
+		localStorage.setItem(USER_KEY, JSON.stringify(user))
+		showAuthenticatedState(user)
+	}
+
+	function showAuthenticatedState(user: { name: string; email: string }) {
+		authPending.classList.add('hidden')
+		authDone.classList.remove('hidden')
+		authUserName.textContent = `Conectado como ${user.name} (${user.email})`
+	}
+
+	function logout() {
+		localStorage.removeItem(TOKEN_KEY)
+		localStorage.removeItem(USER_KEY)
+		authPending.classList.remove('hidden')
+		authDone.classList.add('hidden')
+		orderSuccess.classList.add('hidden')
+	}
+
+	loginForm.addEventListener('submit', async (e) => {
+		e.preventDefault()
+		loginError.classList.add('hidden')
+
+		const email = (document.getElementById('login-email') as HTMLInputElement).value.trim()
+		const password = (document.getElementById('login-password') as HTMLInputElement).value
+
+		if (!email || !password) {
+			showLoginError('Todos los campos son obligatorios.')
+			return
+		}
+
+		setLoginLoading(true)
+
+		try {
+			const res = await fetch('/api/auth/client-login', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ email, password }),
+			})
+
+			if (res.ok) {
+				const data = await res.json()
+				const token = data.token || data.access_token || data.jwt
+				if (token && data.user) {
+					handleAuthSuccess(token, data.user)
+					return
+				}
+				if (token) {
+					handleAuthSuccess(token, { name: email, email })
+					return
+				}
+				showLoginError((data as any).message || (data as any).error || 'Respuesta inesperada del servidor')
+				return
+			}
+
+			const errorData = await res.json().catch(() => ({}))
+			showLoginError((errorData as any).message || (errorData as any).error || 'Credenciales incorrectas')
+		} catch {
+			showLoginError('Error de conexión.')
+		} finally {
+			setLoginLoading(false)
+		}
+	})
+
+	registerForm.addEventListener('submit', async (e) => {
+		e.preventDefault()
+		registerError.classList.add('hidden')
+
+		const nombre = (document.getElementById('reg-nombre') as HTMLInputElement).value.trim()
+		const apellido1 = (document.getElementById('reg-apellido1') as HTMLInputElement).value.trim()
+		const apellido2 = (document.getElementById('reg-apellido2') as HTMLInputElement).value.trim()
+		const email = (document.getElementById('reg-email') as HTMLInputElement).value.trim()
+		const telefono = (document.getElementById('reg-telefono') as HTMLInputElement).value.trim()
+		const direccion = (document.getElementById('reg-direccion') as HTMLInputElement).value.trim()
+		const ciudad = (document.getElementById('reg-ciudad') as HTMLInputElement).value.trim()
+		const provincia = (document.getElementById('reg-provincia') as HTMLInputElement).value.trim()
+		const codigo_postal = (document.getElementById('reg-cp') as HTMLInputElement).value.trim()
+		const password = (document.getElementById('reg-password') as HTMLInputElement).value
+		const confirm = (document.getElementById('reg-confirm') as HTMLInputElement).value
+
+		if (!nombre || !apellido1 || !email || !direccion || !ciudad || !provincia || !codigo_postal || !password || !confirm) {
+			showRegisterError('Todos los campos obligatorios (*) deben rellenarse.')
+			return
+		}
+		if (password !== confirm) {
+			showRegisterError('Las contraseñas no coinciden.')
+			return
+		}
+		if (password.length < 6) {
+			showRegisterError('La contraseña debe tener al menos 6 caracteres.')
+			return
+		}
+
+		setRegisterLoading(true)
+
+		try {
+			const res = await fetch('/api/auth/register', {
+				method: 'POST',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ nombre, apellido1, apellido2, email, telefono, direccion, ciudad, provincia, codigo_postal, password }),
+			})
+
+			if (res.ok) {
+				const data = await res.json()
+				const token = data.token || data.access_token || data.jwt
+				const user = data.user || { name: nombre, email }
+				if (token) {
+					handleAuthSuccess(token, user)
+					return
+				}
+			}
+
+			const errorData = await res.json().catch(() => ({}))
+			showRegisterError((errorData as any).message || (errorData as any).error || 'Error al registrar')
+		} catch {
+			showRegisterError('Error de conexión al registrar.')
+		} finally {
+			setRegisterLoading(false)
+		}
+	})
+
+	document.getElementById('logout-btn')!.addEventListener('click', logout)
+
+	placeOrderBtn.addEventListener('click', async () => {
+		const cart = getCart()
+		if (cart.length === 0) return
+
+		placeOrderBtn.disabled = true
+		orderBtnText.classList.add('hidden')
+		orderBtnSpinner.classList.remove('hidden')
+
+		try {
+			const token = localStorage.getItem(TOKEN_KEY)
+			const headers: Record<string, string> = { 'Content-Type': 'application/json' }
+			if (token) {
+				headers['Authorization'] = `Bearer ${token}`
+			}
+
+			const products = cart.map(item => ({
+				id: item.id,
+				name: item.name,
+				price: item.price,
+				quantity: item.quantity,
+			}))
+
+			const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0)
+
+			const res = await fetch('/api/orders/create', {
+				method: 'POST',
+				headers,
+				body: JSON.stringify({ products, total }),
+			})
+
+			if (res.ok) {
+				localStorage.removeItem(CART_KEY)
+				orderSuccess.classList.remove('hidden')
+				authDone.querySelector('button:first-of-type')!.classList.add('hidden')
+				if (typeof (window as any).jasoCart !== 'undefined') {
+					(window as any).jasoCart.updateCartCount?.()
+					(window as any).jasoCart.renderCart?.()
+				}
+				renderCartSummary()
+			} else {
+				const err = await res.json().catch(() => ({}))
+				alert((err as any).error || 'Error al realizar el pedido')
+			}
+		} catch {
+			alert('Error de conexión al realizar el pedido.')
+		} finally {
+			placeOrderBtn.disabled = false
+			orderBtnText.classList.remove('hidden')
+			orderBtnSpinner.classList.add('hidden')
+		}
+	})
+
+	function checkSession() {
+		const token = localStorage.getItem(TOKEN_KEY)
+		if (token) {
+			try {
+				const user = JSON.parse(localStorage.getItem(USER_KEY) || '{}')
+				if (user.name) {
+					showAuthenticatedState(user)
+				}
+			} catch {}
+		}
+	}
+
+	renderCartSummary()
+	checkSession()
+</script>
